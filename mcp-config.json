@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pre-action-guard": {
+      "command": "python",
+      "args": [
+        "-m",
+        "pre_action_guard.mcp_server"
+      ],
+      "cwd": "D:\\剑桥夺冠项目\\Pre-action Guard"
+    }
+  }
+}

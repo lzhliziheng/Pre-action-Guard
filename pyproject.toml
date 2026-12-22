@@ -1,0 +1,16 @@
+[project]
+name = "pre-action-guard"
+version = "0.2.0"
+description = "动作级可解释与授权层：Agent 对外动作执行前的审查组件"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+pag = "pre_action_guard.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["pre_action_guard*"]

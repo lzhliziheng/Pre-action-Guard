@@ -1,0 +1,11 @@
+{
+  "screens": {
+    "双人标注表.html": {
+      "original": {
+        "kind": "document",
+        "size": "1240x1000"
+      }
+    }
+  },
+  "format": "dsh-design-studio/page-settings@1"
+}

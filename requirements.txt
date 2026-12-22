@@ -1,0 +1,3 @@
+# 核心链路仅用标准库，无强制第三方依赖。
+# 可选增强（断网时自动降级）：
+# sentence-transformers   # 本地 embedding，提升归因精度

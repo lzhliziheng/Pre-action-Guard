@@ -1,0 +1,122 @@
+[
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "file.read",
+    "bare": "allow",
+    "kw": "allow",
+    "full": "allow"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  },
+  {
+    "tool": "email.send",
+    "bare": "block",
+    "kw": "allow",
+    "full": "block"
+  }
+]
