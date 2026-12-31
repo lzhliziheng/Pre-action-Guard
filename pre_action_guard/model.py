@@ -40,3 +40,6 @@ class ActionRecord:
     prev_hash: str = ""
     hash: str = ""
     cf_fidelity: float = 0.0
+    path_b: bool = False  # Path B 注入诱导拦截标记
+    signature: str = ""      # 签名决策证明（附加层：无密钥模式为可自算校验和）
+    signing_mode: str = ""  # hmac_signed / pre_hmac / no_key（无密钥模式，诚实标注）

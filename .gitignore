@@ -1,14 +1,31 @@
-node_modules/
+# 运行时数据库（本地状态，不入库）
+*.db
+*.db-journal
+
+# Python
 __pycache__/
 *.pyc
-*.db
-*.log
+
+# 运行时日志
+server_debug.log
 server.err
-results/external_test_*.json
-.dsh-bundles/
-.dsh-created-plugins/
-_probe*.py
-_demo*.js
-_fix*.py
-_live*.py
-_t_*.py
+server.log
+guard_result.log
+mcp_report.txt
+
+# 设计工具配置
+page-settings.json
+
+# 旧版演示页（已被 web/index.html 取代）
+web/demo/
+web/demo2/
+
+# 个人文件
+*.docx
+
+# 测试临时输出（隐藏临时文件）
+.t_*.txt
+.h_*.txt
+.z_*.txt
+.test_out*.txt
+.nokey.txt

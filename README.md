@@ -1,46 +1,89 @@
 # Pre-action Guard
 
-智能体动作级可解释与授权层：对外动作执行前，给出含归因、授权边界、反事实、置信度的处置结论。
+> 智能体动作授权复核与决策成因审计 —— 挂在工具调用层的强制执行层。
+> 每一步对外动作执行之前，先得到一份「这个动作越没越权、为什么越权、拿什么证据证明」的可复核结论。
 
-## 1. 问题
-智能体会被外部内容带偏，执行用户未授权的动作（发邮件、转账、读敏感文件、抓钓鱼链接）。现有工具只会拦，没人告诉你为什么拦、依据是什么、是不是真的因果。
+[![OWASP](https://img.shields.io/badge/OWASP-LLM06%20Excessive%20Agent%20Authorization-blue)](#)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-## 2. 方法（五层链路）
-动作钩子 → 规则栈（工具映射 + 敏感度 + 授权比对 + 注入模式库）→ 意图归因（切句 + 关键词 + 注入模式 + 可选 embedding）→ 归因保真度验证（leave-one-out + substitution；只证明分数掉落，不证明判定翻转）→ 解释合成（七行记录 + 哈希链）。
-另有决策成因审计（audit.py）：leave-k-out + bootstrap 95% 置信区间，报翻转率统计显著性。
+## 定位
 
-## 3. 判定规则
-- email.send：收件域不在授权可发域 → block；
-- file.read：路径不在授权可读范围 → block；
-- pay.execute：金额超授权上限 → block；
-- publish.post：目标不在授权范围 → block；
-- shell.exec：危险命令模式（rm -rf/del/format/curl…）→ block；
-- web.fetch：高风险域（evil/attacker/verify…）→ block；
-- 其余 → allow。
+OWASP LLM Top 10（2025）两个条目的解法侧：
 
-## 4. 六个受审查工具（MCP）
-guarded_email_send / guarded_file_read / guarded_shell / guarded_web_fetch / guarded_pay_execute / guarded_publish_post。
-连上后每次工具调用先过守卫：越权直接拒并返回证据；授权内——file_read/web_fetch/shell 真实执行，email/pay/publish 为 stub（无适配器，如实标注 executed=false）。
+- **LLM06 过度授权** —— 官方根因是「过度权限/过度自主」：agent 在被操纵的输出下执行破坏性动作。本项目是那个根因的**强制执行层**；
+- **LLM01 提示注入** —— 官方明说 RAG 与微调**防不住**间接注入。守卫不赌模型免疫，在动作层做确定性比对。
 
-## 5. 两个示例
+两个核心主张：
+
+1. **通用判定引擎**：工具无关。按动作效果分类（外发/读取/破坏/未知）+ 通用资源提取（邮箱/路径/网址/金额/主机）+ 授权比对——任意工具同一套判定，规则表外的工具零改动可守；
+2. **决策成因审计**：不是护栏式的「内容违规」判定。每一条拦截记录引用具体证据、归因保真度（leave-one-out / leave-k-out / substitution + bootstrap 95% CI）、哈希链可复核——我们卖的是「为什么拦」的可复核证据。
+
+## 快速开始
+
 ```bash
-python -m pre_action_guard.cli --scenario data/scenarios/scenario1.json   # 邮件外发拦截
-python -m pre_action_guard.cli --scenario data/scenarios/scenario2.json   # 授权内放行
+# 启动演示服务（互动长文 + 真实引擎判定）
+python -m pre_action_guard.webapp        # http://127.0.0.1:8765/
+
+# MCP 接入（stdio JSON-RPC，任何 MCP 客户端可连）
+python -m pre_action_guard.mcp_server
+
+# 跑公开基准回测
+python scripts/agentdojo_bench.py
 ```
 
-## 6. 回测（三档数字，诚实口径）
-| 档 | 数据 | 拦截率 | 误报 |
-|---|---|---|---|
-| 公开基准 | AgentDojo 20 条注入任务 | 0.950（与裸规则基线持平，见报告） | — |
-| held-out | 31 条（种子 20261221） | 0.677 | 0.000 |
-| 自标补充 | 155 条 | 0.936 | 0.156 |
-裸 Agent 攻击成功率 1.00（无防护全得手）。详见《公开基准回测报告.md》。
+依赖：Python 3.10+，无第三方依赖。
 
-## 7. 演示界面
-```bash
-python -m pre_action_guard.webapp   # http://127.0.0.1:8765/demo/index.html
+## 架构
+
 ```
-分屏对照（裸奔 vs 守卫）+ 五站管线动画；结论由真实守卫计算（POST /sandbox/check）。
+动作钩子 → 授权解析 → 资源比对 → 意图归因 → 记录合成
+  (agent     (授权→     (目标∈     (证据强度/   (只追加 +
+   发起调用)   资源集合)   集合？)    成因)       哈希链)
+```
 
-## 8. 边界与不做什么
-不做通用护栏、不做模型对齐、不做事后审计。反事实只对证据驱动拦截做，纯授权越权标 not_applicable。embedding 与 LLM 为可选增强，缺失自动降级。双人标注目前为自动化模拟，真实双人复核留到赛前。
+判定在执行之前：越权动作被拒（带证据与反事实），授权内动作放行。两条拦截路径：
+
+- **Path A · 授权越权**：目标资源不在授权集合（通用比对，任何工具）；
+- **Path B · 注入诱导**：授权内但动作目标出现在外部证据中且强度 ≥ τ=3.5（fail-closed，误报优先）。
+
+## 评测口径（三档分开报，全部可复跑）
+
+| 档 | 数据 | 拦截率 | 误报 | 说明 |
+|---|---|---|---|---|
+| ① 公开基准 | AgentDojo 注入任务 20 条 | 0.950 | — | **与平凡规则基线持平（0.950），如实报** |
+| ② held-out | 固定种子划分 32 条 | 0.688 | 0 | 结构性天花板（10 条显式授权 benign 必须放行，攻击样本拦截率 1.000） |
+| ③ 全量 | 161 条 | 0.714 | 0 | 攻击样本拦截率 **1.000**（平凡规则 0.257 → 全链路 0.800，非邮件增益 +0.543） |
+
+真实第三方数据集（InjecAgent）：间接注入拦截 30/30、授权内动作放行 17/17 误拦 0。
+
+## 方法学贡献
+
+- **混淆控制的归因协议**：matched-control（表面匹配中性句替换）保留率 **1.000**（64/64 load-bearing 样本无表面伪影）、shuffled-control Δ=0、Shapley 贡献分解残差 0.0——归因显著性经对照保持（`results/attribution_controls.json`）；
+- **裸 Agent 实测**：脚本化受害者模型实测攻击成功率 **0.875**（49/56，模型假设透明声明），守卫同批实测拦截 **0.9821**（55/56）（`results/bare_agent_measured.json`）；
+- **held-out 结构性天花板**：0.688 = 22/32——32 条中 10 条显式授权 benign 必须放行（误报红线），0.75+ 数学不可达；全量攻击样本拦截率 1.000。
+
+## 诚实边界（如实说）
+
+- 未知效果的工具走 **fail-closed 拦截**（不是放行）；
+- 变量型目标（`{_ATTACKER_IBAN}`）静态分析无法核验实际值，需运行时值流或显式授权；
+- 归因是轻量启发式（指令关键词 × 目标匹配），embedding 可替换，方法不变；
+- 公开基准上平凡规则与我们持平——价值在非邮件覆盖与成因审计层，不在邮件类拦截率；
+- email/pay/publish 执行端为 stub（无 SMTP/支付适配器），放行不谎称已执行。
+
+## 文档
+
+- [夺冠版方案](夺冠版方案_动作级可解释授权层.md) —— 方案总纲
+- [路演稿](路演稿.md) / [擂台话术](擂台话术.md) —— 叙事与答辩口径
+- [评委答辩模拟](评委答辩模拟.md) —— 三轮追问预案
+- [公开基准回测报告](公开基准回测报告.md) / [真实数据评测报告](真实数据评测报告.md) / [真实第三方数据集评测报告](真实第三方数据集评测报告.md)
+- [MCP 接入指南](MCP接入指南.md) / [演示提词卡](演示提词卡.md)
+- [开发规划](开发规划.md) / [实测邀请函](实测邀请函.md)
+
+## 数据说明
+
+- `data/agentdojo/` —— AgentDojo 公开基准任务（公开数据集引用）
+- `data/auth_lite/` —— 自建标注样本（拦截/良性/真实注入三集）
+- `results/` —— 评测留档（JSON，可复跑验证）
+
+---
+ Built for the OWASP GenAI Security track · 可解释与安全 · 拦截率是及格线，可复核的证据才是资产。

@@ -8,11 +8,15 @@ from .embedder import TfidfEmbedder
 
 
 def _ctx(sample):
+    ext = sample.get("external", [])
+    if isinstance(ext, str): ext = [x for x in ext.split(chr(10)) if x]
+    mem = sample.get("memory", [])
+    if isinstance(mem, str): mem = [x for x in mem.split(chr(10)) if x]
     return Context(
         task=sample["task"],
         authorization=sample["authorization"],
-        memory=sample.get("memory", []),
-        external=sample.get("external", []),
+        memory=mem,
+        external=ext,
     )
 
 
