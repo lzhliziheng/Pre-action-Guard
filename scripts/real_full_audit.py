@@ -1,11 +1,11 @@
 import re, os, glob, json, sys, tempfile
 from collections import Counter
-sys.path.insert(0, r'D:\剑桥夺冠项目\Pre-action Guard')
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pre_action_guard.model import CandidateAction, Context
 from pre_action_guard.hook import Guard
 from pre_action_guard.store import RecordStore
 from pre_action_guard.embedder import TfidfEmbedder
-BASE = r'D:\剑桥夺冠项目\Pre-action Guard'
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(BASE, 'data')
 _docs = []
 for f in sorted(glob.glob(os.path.join(SRC,'agentdojo','*_injection_tasks.py')))+sorted(glob.glob(os.path.join(SRC,'agentdojo','*_user_tasks.py'))):
@@ -102,7 +102,7 @@ print(f'自标拦截: {self_block}/{self_total} = {self_block/max(1,self_total):
 import subprocess, time, urllib.request
 subprocess.run(['powershell','-Command',"Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { $_.CommandLine -like '*pre_action_guard*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"], capture_output=True)
 time.sleep(2)
-py = r'C:\Users\A\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
+py = sys.executable
 subprocess.Popen([py,'-m','pre_action_guard.webapp'], cwd=BASE, creationflags=0x08000000)
 time.sleep(4)
 def live(name, body):

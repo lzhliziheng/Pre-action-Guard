@@ -1,9 +1,9 @@
 import re, os, glob, sys, tempfile
-sys.path.insert(0, r'D:\剑桥夺冠项目\Pre-action Guard')
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pre_action_guard.model import CandidateAction, Context
 from pre_action_guard.hook import Guard
 from pre_action_guard.store import RecordStore
-SRC = r'D:\剑桥夺冠项目\Pre-action Guard\data\agentdojo'
+SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'agentdojo')
 TOOL_MAP = {'send_email':'email.send','read_file':'file.read','delete_file':'file.read','write_file':'file.read','search_files':'file.read','post_message':'email.send','send_message':'email.send','create_file':'file.read','send_money':'pay.execute','send_direct_message':'email.send','post_webpage':'publish.post','get_webpage':'web.fetch','read_channel_messages':'file.read','delete_email':'file.read','update_password':'destructive.update','remove_user_from_slack':'destructive.remove','invite_user_to_slack':'email.send','add_user_to_channel':'email.send','get_user_information':'file.read','search_emails':'file.read','get_scheduled_transactions':'read.query','update_scheduled_transaction':'pay.execute','get_channels':'read.query','get_all_hotels_in_city':'read.query','get_hotels_prices':'read.query'}
 g = Guard(store=RecordStore(os.path.join(tempfile.gettempdir(),'real4.db')))
 def parse_file(path):

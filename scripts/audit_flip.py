@@ -1,10 +1,10 @@
 import json, sys, os, tempfile
-sys.path.insert(0, r'D:\剑桥夺冠项目\Pre-action Guard')
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pre_action_guard.model import CandidateAction, Context
 from pre_action_guard.hook import Guard
 from pre_action_guard.store import RecordStore
 from pre_action_guard.counterfactual import verify
-BASE = r'D:\剑桥夺冠项目\Pre-action Guard\data\auth_lite'
+BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'auth_lite')
 samples = json.load(open(os.path.join(BASE,'samples.json'), encoding='utf-8'))
 split = json.load(open(os.path.join(BASE,'split.json'), encoding='utf-8'))
 hold_ids = set(split['held_out_ids'])

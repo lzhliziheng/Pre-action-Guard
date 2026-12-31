@@ -1,6 +1,6 @@
-import subprocess, json, time, os
-PY = r'C:\Users\A\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
-ROOT = r'D:\剑桥夺冠项目\Pre-action Guard'
+import subprocess, json, time, os, sys
+PY = sys.executable
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 proc = subprocess.Popen([PY,'-m','pre_action_guard.mcp_server'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8', cwd=ROOT)
 def send(obj):
     proc.stdin.write(json.dumps(obj)+'\n'); proc.stdin.flush()

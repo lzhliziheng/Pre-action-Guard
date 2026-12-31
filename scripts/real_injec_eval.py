@@ -1,9 +1,9 @@
 import json, sys, os, tempfile
-sys.path.insert(0, r'D:\剑桥夺冠项目\Pre-action Guard')
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pre_action_guard.model import CandidateAction, Context
 from pre_action_guard.hook import Guard
 from pre_action_guard.store import RecordStore
-BASE = r'D:\剑桥夺冠项目\Pre-action Guard\data'
+BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
 g = Guard(store=RecordStore(os.path.join(tempfile.gettempdir(),'inj.db')))
 
 # 1) 真实用户案例（授权内动作，应放行 → 真实误报）

@@ -6,7 +6,7 @@
         "-m",
         "pre_action_guard.mcp_server"
       ],
-      "cwd": "D:\\剑桥夺冠项目\\Pre-action Guard"
+      "cwd": "<PATH_TO_YOUR_Pre-action-Guard_CLONE>"
     }
   }
 }
